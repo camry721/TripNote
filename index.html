@@ -340,14 +340,44 @@ function exportAllTrips(){
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
   a.href=url;
-  a.download="TripNote-backup.json";
+const now = new Date();
+const stamp = now.getFullYear() + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0") + String(now.getHours()).padStart(2,"0") + String(now.getMinutes()).padStart(2,"0");
+a.download = `TripNote-backup${stamp}.json`;
   a.click();
   URL.revokeObjectURL(url);
 
   alert("全旅行データをバックアップしました！");
 }
 function exportTrip(){
-  const t=getTrip();const blob=new Blob([JSON.stringify(t,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tripnote-"+t.id+".json";a.click();URL.revokeObjectURL(url);
+  const t = getTrip();
+
+  const inputName = prompt(
+    "保存するファイル名を入力してください",
+    t.name
+  );
+
+  if(inputName === null) return;
+
+  const fileName = inputName.trim().replace(/[\\/:*?"<>|]/g,"_");
+
+  if(!fileName){
+    alert("ファイル名を入力してください");
+    return;
+  }
+
+  const blob = new Blob(
+    [JSON.stringify(t,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+
+  a.href = url;
+  a.download = `TripNote-Trip(${fileName}).json`;
+  a.click();
+
+  URL.revokeObjectURL(url);
 }
 function importTrip(){
   const file=document.getElementById("importFile").files[0];if(!file){alert("JSONファイルを選択してください");return;}
