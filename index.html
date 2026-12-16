@@ -71,6 +71,7 @@ hr{border:0;border-top:1px solid #e6ece9;margin:14px 0}
       <p class="muted">JSON形式の旅行データを読み込めます。</p>
       <input type="file" id="importFile" accept=".json,application/json">
       <button class="secondary" onclick="importTrip()">旅行データを読み込む</button>
+<button class="secondary" onclick="exportAllTrips()">全旅行データをバックアップ</button>
     </div>
   </section>
 
@@ -318,6 +319,26 @@ function viewDay(index){activeDayIndex=index;dayListMode=false;renderDays();wind
 function removeDay(id){if(!confirm("この日程と、その中の時程を削除しますか？"))return;const t=getTrip();t.days=t.days.filter(x=>String(x.id)!==String(id));saveAll();renderDays();}
 function removeSchedule(dayId,id){if(!confirm("この時程を削除しますか？"))return;const t=getTrip(),d=t.days.find(x=>String(x.id)===String(dayId));d.schedules=d.schedules.filter(x=>String(x.id)!==String(id));saveAll();renderDays();}
 function deleteTrip(){if(!confirm("この旅行を削除しますか？"))return;trips=trips.filter(x=>String(x.id)!==String(currentId));saveAll();goHome();}
+function exportAllTrips(){
+  if(trips.length===0){
+    alert("保存されている旅行データがありません");
+    return;
+  }
+
+  const blob=new Blob(
+    [JSON.stringify(trips,null,2)],
+    {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="TripNote-backup.json";
+  a.click();
+  URL.revokeObjectURL(url);
+
+  alert("全旅行データをバックアップしました！");
+}
 function exportTrip(){
   const t=getTrip();const blob=new Blob([JSON.stringify(t,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="tripnote-"+t.id+".json";a.click();URL.revokeObjectURL(url);
 }
