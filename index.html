@@ -72,6 +72,7 @@ hr{border:0;border-top:1px solid #e6ece9;margin:14px 0}
       <input type="file" id="importFile" accept=".json,application/json">
       <button class="secondary" onclick="importTrip()">旅行データを読み込む</button>
 <button class="secondary" onclick="exportAllTrips()">全旅行データをバックアップ</button>
+      <button class="secondary" onclick="restoreAllTrips()">バックアップから全データを復元</button>
     </div>
   </section>
 
@@ -345,6 +346,53 @@ function exportTrip(){
 function importTrip(){
   const file=document.getElementById("importFile").files[0];if(!file){alert("JSONファイルを選択してください");return;}
   const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result),items=Array.isArray(data)?data:[data];items.forEach(t=>{if(!t.name)throw new Error("旅行名がありません");t.id=Date.now()+Math.floor(Math.random()*100000);if(!Array.isArray(t.days))migrateTrip(t);trips.push(t);});saveAll();alert("旅行データを取り込みました！");document.getElementById("importFile").value="";renderTrips();}catch(e){alert("読み込めませんでした。JSONデータを確認してください。");}};reader.readAsText(file);
+}
+function restoreAllTrips(){
+  const fileInput=document.getElementById("importFile");
+  const file=fileInput.files[0];
+
+  if(!file){
+    alert("バックアップファイルを選択してください");
+    return;
+  }
+
+  const reader=new FileReader();
+
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+
+      if(!Array.isArray(data)||data.length===0){
+        throw new Error("バックアップ形式が正しくありません");
+      }
+
+      if(data.some(t=>!t||!t.name)){
+        throw new Error("旅行データが正しくありません");
+      }
+
+      if(!confirm("現在の旅行データをすべて置き換えます。よろしいですか？")){
+        return;
+      }
+
+      trips=data;
+
+      trips.forEach(t=>{
+        if(!Array.isArray(t.days)){
+          migrateTrip(t);
+        }
+      });
+
+      saveAll();
+      renderTrips();
+      fileInput.value="";
+
+      alert("全旅行データを復元しました！");
+    }catch(e){
+      alert("復元できませんでした。バックアップファイルを確認してください。");
+    }
+  };
+
+  reader.readAsText(file);
 }
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 trips.forEach(t=>{if(!Array.isArray(t.days)&&Array.isArray(t.entries))migrateTrip(t);});
